@@ -164,10 +164,29 @@ module Jekyll
         self.data['schedTx'] = SchedUtil.texts(rec['s'])
       end
       self.data['hasExam'] = true if (site.data['exam_codes'] || {})[s['code']]
-      self.data['title'] = "#{s['schoolName']} 급식 식단표 — 이번주 메뉴·칼로리 | #{s['doShort']} #{s['sigungu']}"
+      org = s['origin'] || []
+      mj = s['majors'] || []
+      self.data['hasOrigin'] = true unless org.empty?
+      unless mj.empty?
+        groups = {}
+        mj.each { |dn, ord, nm| (groups["#{dn == '야간' ? '야간 ' : ''}#{ord}"] ||= []) << nm }
+        self.data['majorGroups'] = groups.map { |k, v| { 'g' => k, 'names' => v.uniq } }
+        # 일반고의 '공통과정·인문사회과정' 같은 내용은 정보가치가 낮아, 특성화·공업계·상업계 등 학과가 있는 학교만 노출
+        self.data['hasMajor'] = true if mj.any? { |r| r[1] != '일반계' }
+      end
+      suffix = org.empty? ? '' : '·원산지'
+      self.data['title'] = "#{s['schoolName']} 급식 식단표 — 이번주 메뉴·칼로리#{suffix} | #{s['doShort']} #{s['sigungu']}"
       cnt = meals.size
       extra = cnt > 0 ? "최근 #{cnt}건의 급식 메뉴와 칼로리 정보를 " : "급식 정보를 "
-      self.data['description'] = "#{s['doShort']} #{s['sigungu']} #{s['schoolName']} 급식 식단표. #{extra}확인하세요."
+      desc = "#{s['doShort']} #{s['sigungu']} #{s['schoolName']} 급식 식단표. #{extra}확인하세요."
+      unless org.empty?
+        top = org.first(3).map { |k, v| "#{k.sub(/\(종류\)/, '')} #{v}" }.join(', ')
+        desc = "#{s['doShort']} #{s['sigungu']} #{s['schoolName']} 급식 식단표·칼로리·원산지(#{top} 등)를 확인하세요."
+      end
+      if self.data['hasMajor']
+        desc = (desc + " 학과: " + self.data['majorGroups'].flat_map { |g| g['names'] }.uniq.first(4).join('·'))[0, 160]
+      end
+      self.data['description'] = desc
     end
   end
 end

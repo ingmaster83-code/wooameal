@@ -20,6 +20,8 @@ ROOT = Path(__file__).parent.parent
 RAW_LIST = ROOT / "_rawdata" / "school_list_raw.json"
 RAW_MEAL = ROOT / "_rawdata" / "meal_detail.json"
 RAW_CLASS = ROOT / "_rawdata" / "class_info.json"
+RAW_ORIGIN = ROOT / "_rawdata" / "origin_detail.json"   # fetch_school_meal.py 가 만드는 원산지 요약(git 제외)
+RAW_MAJOR = ROOT / "_rawdata" / "major.json"             # fetch_school_major.py 고등학교 학과·계열
 # 페이지 용량(GitHub Pages 1GB 한도) 때문에 과거 급식은 최근 21일만 노출 (오늘·이번주 검색이 대부분)
 from datetime import date, timedelta
 MEAL_KEEP_FROM = (date.today() - timedelta(days=21)).strftime("%Y%m%d")
@@ -87,6 +89,9 @@ def main():
         meal_map = json.loads(RAW_MEAL.read_text(encoding="utf-8"))
     print(f"학교 {len(raw)}건, 급식정보 확보 {len(meal_map)}건 ({len(meal_map)*100//max(len(raw),1)}%)")
 
+    origin_map = json.loads(RAW_ORIGIN.read_text(encoding="utf-8")) if RAW_ORIGIN.exists() else {}
+    major_map = json.loads(RAW_MAJOR.read_text(encoding="utf-8")) if RAW_MAJOR.exists() else {}
+    print(f"원산지 요약 {len(origin_map)}건, 학과 {len(major_map)}건")
     class_map = json.loads(RAW_CLASS.read_text(encoding="utf-8")) if RAW_CLASS.exists() else {}
     print(f"학급정보 확보 {len(class_map)}건")
     schools = []
@@ -129,6 +134,8 @@ def main():
             "hasMeal": has_meal,
             "meals": meals or [],
             **class_fields(class_map.get(code)),
+            **({"origin": origin_map[code]} if origin_map.get(code) else {}),
+            **({"majors": major_map[code]} if major_map.get(code) else {}),
         })
 
     print(f"제외: {skipped}건 (코드/이름/지역 누락)")

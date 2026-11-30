@@ -32,10 +32,16 @@ jobs:
         env:
           NEIS_API_KEY: ${{ secrets.NEIS_API_KEY }}
 
+      - name: 고등학교 학과·계열 수집
+        run: python scripts/fetch_school_major.py --workers 6
+        continue-on-error: true
+        env:
+          NEIS_API_KEY: ${{ secrets.NEIS_API_KEY }}
+
       - name: 변경사항 커밋 & 푸시
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add _rawdata/schedule.json _rawdata/exam.json
+          git add _rawdata/schedule.json _rawdata/exam.json _rawdata/major.json
           git diff --cached --quiet || git commit -m "chore: 학사일정 자동 갱신 $(date +'%Y-%m-%d')"
           git push

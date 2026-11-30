@@ -74,6 +74,28 @@ layout: default
     {% endif %}
   </div>
 
+  {% if page.hasOrigin %}
+  <div class="info-panel" id="origin">
+    <h2>🌾 {{ page.schoolName }} 급식 원산지</h2>
+    <p style="margin-bottom:10px;">최근 급식에 사용된 식재료의 원산지입니다(학교가 나이스에 등록한 표시 기준). 쌀은 {% for o in page.origin %}{% if o[0] == "쌀" %}{{ o[1] }}{% endif %}{% endfor %}, 쇠고기·돼지고기 등 육류도 아래 표에서 확인하세요.</p>
+    <div class="sched-wrap"><table class="sched-table">
+      <thead><tr><th>품목</th><th>원산지</th></tr></thead>
+      <tbody>{% for o in page.origin %}<tr><td>{{ o[0] }}</td><td>{{ o[1] }}</td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    <p style="margin-top:8px;font-size:.8rem;color:var(--text-muted);">※ 원산지는 식단과 납품 시기에 따라 바뀔 수 있으며 학교 공지가 우선합니다.</p>
+  </div>
+  {% endif %}
+
+  {% if page.hasMajor %}
+  <div class="info-panel" id="majors">
+    <h2>🎓 {{ page.schoolName }} 학과·계열</h2>
+    {% for g in page.majorGroups %}<p style="margin-bottom:8px;"><b>{{ g.g }}</b>: {{ g.names | join: ', ' }}</p>
+    {% endfor %}
+    <p style="margin-top:8px;font-size:.8rem;color:var(--text-muted);">※ 나이스(NEIS) 학교학과정보 기준이며, 학년도에 따라 개설 학과가 달라질 수 있습니다.</p>
+  </div>
+  {% endif %}
+
   {% if page.hasSched %}
   <div class="info-panel" id="schedule">
     <h2>📅 {{ page.schoolName }} 학사일정 {{ page.schedAy }}학년도</h2>

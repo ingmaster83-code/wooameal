@@ -23,6 +23,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW_LIST = os.path.join(ROOT, "_rawdata", "school_list_raw.json")
 DETAIL_CACHE = os.path.join(ROOT, "_rawdata", "meal_detail.json")
+ORIGIN_CACHE = os.path.join(ROOT, "_rawdata", "origin_detail.json")  # {학교코드: [[품목, 원산지], ...]} (git 제외, process_data 가 학교 JSON에 합침)
 
 API_KEY = os.environ.get("NEIS_API_KEY") or _need_key()
 BASE = "https://open.neis.go.kr/hub/mealServiceDietInfo"
@@ -85,6 +86,27 @@ def compact(rows):
     return sorted(out, key=lambda x: x["d"] or "")
 
 
+def origin_summary(rows, max_items=26):
+    """급식 행들의 원산지정보(ORPLC_INFO: '품목 : 원산지<br/>...')를 품목별로 모아
+    [[품목, '원산지1 / 원산지2'], ...] 로 요약한다(기간 중 자주 쓰인 순, 품목당 원산지 최대 2개)."""
+    from collections import Counter, defaultdict
+    cnt, org = Counter(), defaultdict(Counter)
+    for r in rows:
+        for part in (r.get("ORPLC_INFO") or "").split("<br/>"):
+            if " : " not in part:
+                continue
+            k, v = part.split(" : ", 1)
+            k, v = k.strip(), v.strip()
+            if not k or not v or len(k) > 24 or len(v) > 30 or k == "비고":
+                continue
+            cnt[k] += 1
+            org[k][v] += 1
+    # 사람들이 많이 찾는 품목(쌀·고기류·김치 재료)을 앞에, 나머지는 사용 빈도순
+    prio = ["쌀", "쇠고기(종류)", "쇠고기", "돼지고기", "닭고기", "오리고기", "배추", "고춧가루", "콩"]
+    keys = [k for k in prio if k in cnt] + [k for k, _ in cnt.most_common() if k not in prio]
+    return [[k, " / ".join(v for v, _ in org[k].most_common(2))] for k in keys[:max_items]]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=DEFAULT_LIMIT)
@@ -105,6 +127,9 @@ def main():
     todo = remaining[: args.limit]
     print(f"이번 실행에서 {len(todo)}개 학교 처리 시도...")
 
+    origin_map = {}
+    if os.path.exists(ORIGIN_CACHE):
+        origin_map = json.loads(open(ORIGIN_CACHE, encoding="utf-8").read())
     ok, empty, fail = 0, 0, 0
     for i, s in enumerate(todo, 1):
         code = s["SD_SCHUL_CODE"]
@@ -116,16 +141,24 @@ def main():
             empty += 1
         else:
             detail_map[code] = compact(rows)
+            o = origin_summary(rows)
+            if o:
+                origin_map[code] = o
             ok += 1
 
         if i % 100 == 0:
             print(f"  진행 {i}/{len(todo)} (성공 {ok}, 데이터없음 {empty}, 실패 {fail})")
             with open(DETAIL_CACHE, "w", encoding="utf-8") as f:
                 json.dump(detail_map, f, ensure_ascii=False)
+            with open(ORIGIN_CACHE, "w", encoding="utf-8") as f:
+                json.dump(origin_map, f, ensure_ascii=False, separators=(",", ":"))
         time.sleep(0.03)
 
     with open(DETAIL_CACHE, "w", encoding="utf-8") as f:
         json.dump(detail_map, f, ensure_ascii=False)
+    with open(ORIGIN_CACHE, "w", encoding="utf-8") as f:
+        json.dump(origin_map, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"원산지 요약 {len(origin_map)}개교")
 
     total_filled = len(detail_map)
     print(f"\n완료: 성공 {ok} / 데이터없음 {empty} / 실패 {fail}")

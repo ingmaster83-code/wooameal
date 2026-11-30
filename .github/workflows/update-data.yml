@@ -23,7 +23,7 @@ jobs:
         run: pip install -r scripts/requirements.txt
 
       - name: 급식 캐시 초기화 (매일 최근 구간으로 전체 재수집)
-        run: rm -f _rawdata/meal_detail.json
+        run: rm -f _rawdata/meal_detail.json _rawdata/origin_detail.json
 
       - name: 전국 학교 급식정보 수집 (최근 21일~향후 75일)
         run: python scripts/fetch_school_meal.py
