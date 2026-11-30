@@ -40,6 +40,11 @@ module Jekyll
       site.data['school_by_do'] = by_do
       sched = MealUtil.load_json(site, '_rawdata/schedule.json')
       site.data['schedule'] = sched.is_a?(Hash) ? sched : {}
+      exam = MealUtil.load_json(site, '_rawdata/exam.json')
+      site.data['exam_codes'] = {}
+      if exam.is_a?(Hash)
+        exam.each { |code, exs| site.data['exam_codes'][code] = true if exs.any? { |e| e['r'].any? { |r| !r[3].to_s.empty? } } }
+      end
       Jekyll.logger.info "MealGenerator:", "총 #{all_schools.size}개 학교 로드 (#{by_do.size}개 시도)"
     end
   end
@@ -158,6 +163,7 @@ module Jekyll
         self.data['schedAy'] = rec['ay']
         self.data['schedTx'] = SchedUtil.texts(rec['s'])
       end
+      self.data['hasExam'] = true if (site.data['exam_codes'] || {})[s['code']]
       self.data['title'] = "#{s['schoolName']} 급식 식단표 — 이번주 메뉴·칼로리 | #{s['doShort']} #{s['sigungu']}"
       cnt = meals.size
       extra = cnt > 0 ? "최근 #{cnt}건의 급식 메뉴와 칼로리 정보를 " : "급식 정보를 "

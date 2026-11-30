@@ -84,6 +84,7 @@ layout: default
       {% if page.schedTx.winter %}<div class="spec-item" style="grid-column:span 2;"><div class="spec-label">겨울방학</div><div class="spec-value">{{ page.schedTx.winter }}</div></div>{% endif %}
     </div>
     <p style="margin-top:14px;"><a href="{{ '/school/' | relative_url }}{{ page.slug }}/schedule/">📅 {{ page.schoolName }} 시험기간·재량휴업일·월별 학사일정 전체 보기 →</a></p>
+    {% if page.hasExam %}<p style="margin-top:8px;"><a href="{{ '/school/' | relative_url }}{{ page.slug }}/exam/">📝 {{ page.schoolName }} 중간·기말고사 시험과목·시간표 보기 →</a></p>{% endif %}
   </div>
   {% endif %}
 

@@ -45,6 +45,7 @@ layout: default
       {% endfor %}
       </tbody>
     </table></div>
+    {% if page.hasExam %}<p style="margin-top:10px;"><a href="{{ '/school/' | relative_url }}{{ page.slug }}/exam/">📝 {{ page.schoolName }} 시험과목·학년별 시험 시간표 보기 →</a></p>{% endif %}
   </div>
   {% endif %}
 

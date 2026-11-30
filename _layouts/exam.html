@@ -1,0 +1,61 @@
+---
+layout: default
+---
+<div class="school-hero">
+  <h1 class="s-name" style="margin:0;">{{ page.schoolName }} 시험과목·시험기간 {{ page.ay }}학년도</h1>
+  <div class="s-addr">{{ page.doShort }} {{ page.sigungu }} · 중간고사·기말고사 학년별 시험 시간표</div>
+  <span class="s-badge">{{ page.kind }}</span>
+</div>
+
+<div class="breadcrumb">
+  <a href="{{ '/' | relative_url }}">홈</a> ›
+  <a href="{{ '/school/' | relative_url }}{{ page.slug }}/">{{ page.schoolName }}</a> ›
+  <span>시험과목</span>
+</div>
+
+<div class="page-with-sidebar" style="margin-top:20px;">
+<div>
+
+  <div class="ad-slot" style="margin:0 0 20px;text-align:center;">{% include ad.html %}</div>
+
+  {% for ex in page.exams %}
+  <div class="info-panel">
+    <h2>📝 {{ page.schoolName }} {{ ex.label }} {{ ex.name }} ({{ ex.period }})</h2>
+    <p style="margin-bottom:10px;"><b>시험 과목</b>: {{ ex.subjects | join: ', ' }}</p>
+    {% for gr in ex.grades %}
+    <h3 style="margin:14px 0 6px;font-size:1rem;">{{ gr.g }}</h3>
+    <div class="sched-wrap"><table class="sched-table">
+      <thead><tr><th>날짜</th><th>교시별 시험 과목</th></tr></thead>
+      <tbody>
+      {% for day in gr.days %}<tr><td>{{ day.date }}</td><td>{% for it in day.items %}{% if it.s != "" %}<b>{{ it.p }}교시</b> {{ it.s }}{% else %}<b>{{ it.p }}교시</b> 시험{% endif %}{% unless forloop.last %}<br>{% endunless %}{% endfor %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+
+  <div class="notice-box" style="margin-top:14px;">
+    💡 학교가 나이스(NEIS)에 등록한 시간표 중 시험 칸만 정리한 정보입니다. 시험 과목·교시는 학교 사정으로 바뀔 수 있으니 학교 공지를 꼭 확인하세요. 선택과목은 반별로 다를 수 있어 합쳐서 표시했습니다.
+  </div>
+
+  <div class="info-panel" style="margin-top:14px;">
+    <h2>더 보기</h2>
+    <p style="line-height:2;">
+      <a href="{{ '/school/' | relative_url }}{{ page.slug }}/schedule/">📅 {{ page.schoolName }} 학사일정·방학·개학일</a><br>
+      <a href="{{ '/school/' | relative_url }}{{ page.slug }}/">🍱 {{ page.schoolName }} 급식 식단표</a>
+    </p>
+  </div>
+
+  {% if page.faq.size > 0 %}
+  <div class="faq-section">
+    <h2>자주 묻는 질문</h2>
+    {% for f in page.faq %}<details><summary>{{ f.q }}</summary><p>{{ f.a }}</p></details>
+    {% endfor %}
+  </div>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{% for f in page.faq %}{"@type":"Question","name":{{ f.q | jsonify }},"acceptedAnswer":{"@type":"Answer","text":{{ f.a | jsonify }}}}{% unless forloop.last %},{% endunless %}{% endfor %}]}</script>
+  {% endif %}
+
+</div>
+<aside class="tool-sidebar"></aside>
+</div>

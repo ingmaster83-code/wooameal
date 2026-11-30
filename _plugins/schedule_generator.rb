@@ -162,6 +162,7 @@ module Jekyll
       data['satCount'] = rec['sat']
       data['faq'] = faq
       data['evCount'] = rec['ev'].size
+      data['hasExam'] = true if (site.data['exam_codes'] || {})[sc['code']]
       data['title'] = "#{name} 학사일정 #{ay}학년도 — 개학일·방학·시험기간 | #{sc['doShort']} #{sc['sigungu']}"
       data['description'] = "#{loc} #{name} #{ay}학년도 학사일정. #{desc_core}"[0, 158]
     end
