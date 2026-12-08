@@ -53,7 +53,7 @@
 <script src="{{ '/assets/js/wooa-sites-bar.js' | relative_url }}"></script>
 <script src="{{ '/assets/js/ad-dev-placeholder.js' | relative_url }}"></script>
 
-{% unless page.layout == 'school' or page.layout == 'sigungu' or page.layout == 'do' or page.layout == 'schedule' or page.layout == 'schedule_hub' or page.layout == 'schedule_do' or page.layout == 'schedule_index' or page.layout == 'exam' or page.url == '/' %}
+{% unless page.layout == 'hub' or page.layout == 'school' or page.layout == 'sigungu' or page.layout == 'do' or page.layout == 'schedule' or page.layout == 'schedule_hub' or page.layout == 'schedule_do' or page.layout == 'schedule_index' or page.layout == 'exam' or page.url == '/' %}
 <div class="top-ad-bar">
   {% include ad.html %}
 </div>

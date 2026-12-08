@@ -1,0 +1,10 @@
+{% if page.catLinks and page.catLinks.size > 0 %}
+<div class="section">
+<div class="hub-section">
+  <h2>{{ include.title }}</h2>
+  <div class="hub-chips">
+    {% for c in page.catLinks %}<a href="{{ c.url }}" class="hub-chip">{{ c.name }} <b>{{ c.count }}</b></a>{% endfor %}
+  </div>
+</div>
+</div>
+{% endif %}
