@@ -2,7 +2,7 @@
 layout: default
 ---
 <div class="school-hero">
-  <h1 class="s-name" style="margin:0;">{{ page.schoolName }} 학사일정 {{ page.ay }}학년도</h1>
+  <h1 class="s-name" style="margin:0;">{{ page.schoolLabel }} 학사일정 {{ page.ay }}학년도</h1>
   <div class="s-addr">{{ page.doShort }} {{ page.sigungu }} · 개학일·여름방학·겨울방학·시험기간·재량휴업일</div>
   <span class="s-badge">{{ page.kind }}</span>
 </div>
@@ -20,7 +20,7 @@ layout: default
   <div class="ad-slot" style="margin:8px 0 32px;text-align:center;">{% include ad.html %}</div>
 
   <div class="info-panel">
-    <h2>📌 {{ page.schoolName }} 개학일·방학 한눈에</h2>
+    <h2>📌 {{ page.schoolLabel }} 개학일·방학 한눈에</h2>
     <div class="spec-grid">
       {% if page.sTexts.open1 %}<div class="spec-item"><div class="spec-label">1학기 개학(시업식)</div><div class="spec-value">{{ page.sTexts.open1 }}</div></div>{% endif %}
       {% if page.sTexts.summer %}<div class="spec-item" style="grid-column:span 2;"><div class="spec-label">여름방학</div><div class="spec-value">{{ page.sTexts.summer }}</div></div>{% endif %}
@@ -37,7 +37,7 @@ layout: default
 
   {% if page.sTexts.exams.size > 0 %}
   <div class="info-panel">
-    <h2>📝 {{ page.schoolName }} 시험기간·고사 일정</h2>
+    <h2>📝 {{ page.schoolLabel }} 시험기간·고사 일정</h2>
     <div class="sched-wrap"><table class="sched-table">
       <thead><tr><th>시험</th><th>기간</th></tr></thead>
       <tbody>
@@ -45,20 +45,20 @@ layout: default
       {% endfor %}
       </tbody>
     </table></div>
-    {% if page.hasExam %}<p style="margin-top:10px;"><a href="{{ '/school/' | relative_url }}{{ page.slug }}/exam/">📝 {{ page.schoolName }} 시험과목·학년별 시험 시간표 보기 →</a></p>{% endif %}
+    {% if page.hasExam %}<p style="margin-top:10px;"><a href="{{ '/school/' | relative_url }}{{ page.slug }}/exam/">📝 {{ page.schoolLabel }} 시험과목·학년별 시험 시간표 보기 →</a></p>{% endif %}
   </div>
   {% endif %}
 
   {% if page.sTexts.disc.size > 0 %}
   <div class="info-panel">
-    <h2>🏖️ {{ page.schoolName }} 재량휴업일·개교기념일</h2>
+    <h2>🏖️ {{ page.schoolLabel }} 재량휴업일·개교기념일</h2>
     <p style="line-height:1.8;">{% for x in page.sTexts.disc %}{{ x }}{% unless forloop.last %}, {% endunless %}{% endfor %}</p>
     <p style="color:var(--text-muted);font-size:.85rem;margin-top:6px;">재량휴업일에는 등교하지 않으며, 학교에 따라 돌봄·방과후 운영 여부가 다릅니다.</p>
   </div>
   {% endif %}
 
   <div class="info-panel">
-    <h2>🗓️ {{ page.schoolName }} 월별 학사일정 전체</h2>
+    <h2>🗓️ {{ page.schoolLabel }} 월별 학사일정 전체</h2>
     {% for m in page.months %}
     <div class="sched-month">
       <h3>{{ m.label }}</h3>
@@ -78,7 +78,7 @@ layout: default
   <div class="info-panel" style="margin-top:14px;">
     <h2>더 보기</h2>
     <p style="line-height:2;">
-      <a href="{{ '/school/' | relative_url }}{{ page.slug }}/">🍱 {{ page.schoolName }} 급식 식단표</a><br>
+      <a href="{{ '/school/' | relative_url }}{{ page.slug }}/">🍱 {{ page.schoolLabel }} 급식 식단표</a><br>
       {% if page.kind == "초등학교" or page.kind == "중학교" or page.kind == "고등학교" %}<a href="{{ '/schedule/' | relative_url }}{{ page.doShort }}/{{ page.sigungu }}/{{ page.kind }}/">📅 {{ page.sigungu }} {{ page.kind }} 방학·개학일 비교</a><br>{% endif %}
       <a href="{{ '/schedule/' | relative_url }}{{ page.doShort }}/">📅 {{ page.doShort }} 학교 방학·개학일</a>
     </p>

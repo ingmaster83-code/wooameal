@@ -125,7 +125,7 @@ module Jekyll
       s = rec['s'] || {}
       tx = SchedUtil.texts(s)
       ay = rec['ay']
-      name = sc['schoolName']
+      name = WooaSchoolLabel.label(sc['schoolName'])
       loc = "#{sc['doShort']} #{sc['sigungu']}"
 
       # 월별 전체 일정
@@ -155,6 +155,7 @@ module Jekyll
 
       data.merge!(sc.reject { |k, _| %w[meals mealsByMonth].include?(k) })
       data['layout'] = 'schedule'
+      data['schoolLabel'] = name
       data['ay'] = ay
       data['sTexts'] = tx
       data['sRaw'] = s

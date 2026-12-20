@@ -157,6 +157,8 @@ module Jekyll
       self.data.merge!(s)
       self.data['mealsByMonth'] = month_list.map { |ym| { 'ym' => ym, 'items' => by_month[ym] } }
       self.data['layout'] = 'school'
+      label = WooaSchoolLabel.label(s['schoolName'])
+      self.data['schoolLabel'] = label
       rec = (site.data['schedule'] || {})[s['code']]
       if rec && rec['ev'] && !rec['ev'].empty? && rec['s'] && !rec['s'].empty?
         self.data['hasSched'] = true
@@ -175,13 +177,13 @@ module Jekyll
         self.data['hasMajor'] = true if mj.any? { |r| r[1] != '일반계' }
       end
       suffix = org.empty? ? '' : '·원산지'
-      self.data['title'] = "#{s['schoolName']} 급식 식단표 — 이번주 메뉴·칼로리#{suffix} | #{s['doShort']} #{s['sigungu']}"
+      self.data['title'] = "#{label} 급식 식단표 — 이번주 메뉴·칼로리#{suffix} | #{s['doShort']} #{s['sigungu']}"
       cnt = meals.size
       extra = cnt > 0 ? "최근 #{cnt}건의 급식 메뉴와 칼로리 정보를 " : "급식 정보를 "
-      desc = "#{s['doShort']} #{s['sigungu']} #{s['schoolName']} 급식 식단표. #{extra}확인하세요."
+      desc = "#{s['doShort']} #{s['sigungu']} #{label} 급식 식단표. #{extra}확인하세요."
       unless org.empty?
         top = org.first(3).map { |k, v| "#{k.sub(/\(종류\)/, '')} #{v}" }.join(', ')
-        desc = "#{s['doShort']} #{s['sigungu']} #{s['schoolName']} 급식 식단표·칼로리·원산지(#{top} 등)를 확인하세요."
+        desc = "#{s['doShort']} #{s['sigungu']} #{label} 급식 식단표·칼로리·원산지(#{top} 등)를 확인하세요."
       end
       if self.data['hasMajor']
         desc = (desc + " 학과: " + self.data['majorGroups'].flat_map { |g| g['names'] }.uniq.first(4).join('·'))[0, 160]

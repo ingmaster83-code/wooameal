@@ -2,7 +2,7 @@
 layout: default
 ---
 <div class="school-hero">
-  <h1 class="s-name" style="margin:0;">{{ page.schoolName }} 시험과목·시험기간 {{ page.ay }}학년도</h1>
+  <h1 class="s-name" style="margin:0;">{{ page.schoolLabel }} 시험과목·시험기간 {{ page.ay }}학년도</h1>
   <div class="s-addr">{{ page.doShort }} {{ page.sigungu }} · 중간고사·기말고사 학년별 시험 시간표</div>
   <span class="s-badge">{{ page.kind }}</span>
 </div>
@@ -20,7 +20,7 @@ layout: default
 
   {% for ex in page.exams %}
   <div class="info-panel">
-    <h2>📝 {{ page.schoolName }} {{ ex.label }} {{ ex.name }} ({{ ex.period }})</h2>
+    <h2>📝 {{ page.schoolLabel }} {{ ex.label }} {{ ex.name }} ({{ ex.period }})</h2>
     <p style="margin-bottom:10px;"><b>시험 과목</b>: {{ ex.subjects | join: ', ' }}</p>
     {% for gr in ex.grades %}
     <h3 style="margin:14px 0 6px;font-size:1rem;">{{ gr.g }}</h3>
@@ -42,8 +42,8 @@ layout: default
   <div class="info-panel" style="margin-top:14px;">
     <h2>더 보기</h2>
     <p style="line-height:2;">
-      <a href="{{ '/school/' | relative_url }}{{ page.slug }}/schedule/">📅 {{ page.schoolName }} 학사일정·방학·개학일</a><br>
-      <a href="{{ '/school/' | relative_url }}{{ page.slug }}/">🍱 {{ page.schoolName }} 급식 식단표</a>
+      <a href="{{ '/school/' | relative_url }}{{ page.slug }}/schedule/">📅 {{ page.schoolLabel }} 학사일정·방학·개학일</a><br>
+      <a href="{{ '/school/' | relative_url }}{{ page.slug }}/">🍱 {{ page.schoolLabel }} 급식 식단표</a>
     </p>
   </div>
 

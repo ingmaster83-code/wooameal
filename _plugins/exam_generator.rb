@@ -34,7 +34,7 @@ module Jekyll
       process(@name)
       read_yaml(File.join(@base, '_layouts'), 'exam.html')
 
-      name = sc['schoolName']
+      name = WooaSchoolLabel.label(sc['schoolName'])
       loc = "#{sc['doShort']} #{sc['sigungu']}"
       blocks = exams.sort_by { |e| e['a'] }.map { |e| block(e) }.select { |b| b['hasSubject'] }
 
@@ -57,6 +57,7 @@ module Jekyll
 
       data.merge!(sc.reject { |k, _| %w[meals mealsByMonth].include?(k) })
       data['layout'] = 'exam'
+      data['schoolLabel'] = name
       data['ay'] = ay
       data['exams'] = blocks
       data['faq'] = faq
