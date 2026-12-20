@@ -102,34 +102,70 @@ function ensureIndexLoaded(cb) {
   });
 }
 
+function normSearch(s) { return String(s).toLowerCase().replace(/\s+/g, ''); }
+
+// 1순위: 부분 일치. 지역명·"급식" 같은 덧말이 붙어도 단어별로 모두 포함되면 통과
+function substringSearch(q) {
+  var words = q.split(/\s+/).filter(function (w) { return w && !/^(급식|급식표|식단|식단표|메뉴)$/.test(w); });
+  if (!words.length) return [];
+  var nq = words.map(normSearch), all = nq.join(''), out = [];
+  for (var i = 0; i < searchIndex.length; i++) {
+    var s = searchIndex[i], hay = normSearch(s.do + s.sg + s.n), ok = true;
+    for (var j = 0; j < nq.length; j++) { if (hay.indexOf(nq[j]) < 0) { ok = false; break; } }
+    if (!ok) continue;
+    var p = normSearch(s.n).indexOf(all);
+    out.push({ item: s, score: p === 0 ? 0 : (p > 0 ? 1 : 2) });
+  }
+  out.sort(function (a, b) {
+    return a.score - b.score || (b.item.d ? 1 : 0) - (a.item.d ? 1 : 0) || a.item.n.length - b.item.n.length;
+  });
+  return out.map(function (h) { return h.item; });
+}
+
+function renderResults(items) {
+  var resultsEl = document.getElementById('search-results');
+  document.getElementById('regionSection').style.display = 'none';
+  if (items.length === 0) {
+    resultsEl.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:30px 0;">검색 결과가 없어요. 학교명을 다시 확인해보세요.</p>';
+    return;
+  }
+  resultsEl.innerHTML = items.slice(0, 30).map(function (s) {
+    var badge = s.d ? '<span class="apt-card-badge badge-ready">급식정보 있음</span>' : '<span class="apt-card-badge badge-pending">준비중</span>';
+    return '<div class="search-result-item"><a href="{{ "/school/" | relative_url }}' + s.s + '/">' +
+      '<span><span class="search-result-name">' + s.n + '</span><br><span class="search-result-loc">' + s.do + ' ' + s.sg + ' · ' + s.k + '</span></span>' +
+      badge + '</a></div>';
+  }).join('');
+}
+
+var searchSeq = 0;
 function doSearch() {
   var q = document.getElementById('searchInput').value.trim();
   var resultsEl = document.getElementById('search-results');
+  var seq = ++searchSeq;
   if (!q) { resultsEl.innerHTML = ''; document.getElementById('regionSection').style.display = ''; return; }
 
-  ensureFuseLoaded(function () {
-    ensureIndexLoaded(function () {
+  ensureIndexLoaded(function () {
+    if (seq !== searchSeq) return;
+    var hits = substringSearch(q);
+    if (hits.length) { renderResults(hits); return; }
+    // 부분 일치가 없을 때만 오타 허용(퍼지) 검색으로 보완
+    ensureFuseLoaded(function () {
+      if (seq !== searchSeq) return;
       if (!fuse) {
         fuse = new Fuse(searchIndex, { keys: ['n'], threshold: 0.32, minMatchCharLength: 1 });
       }
-      var hits = fuse.search(q).slice(0, 30);
-      document.getElementById('regionSection').style.display = 'none';
-      if (hits.length === 0) {
-        resultsEl.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:30px 0;">검색 결과가 없어요. 학교명을 다시 확인해보세요.</p>';
-        return;
-      }
-      resultsEl.innerHTML = hits.map(function (h) {
-        var s = h.item;
-        var badge = s.d ? '<span class="apt-card-badge badge-ready">급식정보 있음</span>' : '<span class="apt-card-badge badge-pending">준비중</span>';
-        return '<div class="search-result-item"><a href="{{ "/school/" | relative_url }}' + s.s + '/">' +
-          '<span><span class="search-result-name">' + s.n + '</span><br><span class="search-result-loc">' + s.do + ' ' + s.sg + ' · ' + s.k + '</span></span>' +
-          badge + '</a></div>';
-      }).join('');
+      renderResults(fuse.search(q).slice(0, 30).map(function (h) { return h.item; }));
     });
   });
 }
 
+var searchTimer = null;
+function doSearchSoon() { clearTimeout(searchTimer); searchTimer = setTimeout(doSearch, 150); }
+
 document.getElementById('searchBtn').addEventListener('click', doSearch);
 document.getElementById('searchInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') doSearch(); });
+// 한글 조합 중인 마지막 글자까지 반영되도록 입력할 때마다(조합 종료 포함) 검색
+document.getElementById('searchInput').addEventListener('input', doSearchSoon);
+document.getElementById('searchInput').addEventListener('compositionend', doSearchSoon);
 </script>
 
